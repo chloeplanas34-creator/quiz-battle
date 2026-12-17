@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Battle 🎉</title>
+<meta name="description" content="Quiz multijoueur en ligne, chacun sur son téléphone. Crée un pseudo, rejoins une partie et affronte tes amis en 30 questions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="brand"><span class="logo">🎯</span><h1>Quiz Battle</h1></div>
+  <p class="subtitle">Affronte tes amis — chacun sur son téléphone !</p>
+
+  <!-- ====== ACCUEIL ====== -->
+  <section id="screen-home" class="screen active">
+    <div id="config-banner" class="banner" style="display:none">
+      ⚙️ <strong>Firebase pas encore configuré.</strong> Ouvre <code>js/firebase-config.js</code> et colle les identifiants de ton projet (voir le README). En attendant, tu ne peux pas créer/rejoindre de partie en ligne.
+    </div>
+
+    <div class="card">
+      <h3>Ton profil</h3>
+      <div class="me-row">
+        <div class="me-avatar" id="me-avatar">🦊</div>
+        <div style="flex:1">
+          <label for="pseudo">Ton pseudo</label>
+          <input type="text" id="pseudo" maxlength="16" placeholder="Ex. Léa, SuperMario…" autocomplete="off">
+        </div>
+      </div>
+      <label>Choisis ton avatar</label>
+      <div class="emoji-grid" id="emoji-grid"></div>
+    </div>
+
+    <div class="card">
+      <h3>Jouer</h3>
+      <button class="btn big pink" id="btn-create">➕ Créer une partie</button>
+      <div class="spacer"></div>
+      <button class="btn big secondary" id="btn-join">🔎 Rejoindre une partie</button>
+    </div>
+    <p class="foot">Gratuit • Aucun compte nécessaire • Jusqu'à 30 questions</p>
+  </section>
+
+  <!-- ====== CHOIX DU SUJET (création) ====== -->
+  <section id="screen-create" class="screen">
+    <div class="card">
+      <h2>Choisis un thème</h2>
+      <div class="topic-grid" id="topic-grid"></div>
+      <div class="spacer"></div>
+      <label for="qcount">Nombre de questions</label>
+      <input type="text" id="qcount" inputmode="numeric" value="30" style="text-align:center;font-weight:800">
+      <p class="hint">Astuce : « Mélangé » pioche dans tous les thèmes pour atteindre 30 questions.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" id="create-back">← Retour</button>
+      <button class="btn pink" id="create-go" disabled>Créer la partie →</button>
+    </div>
+  </section>
+
+  <!-- ====== LISTE DES PARTIES (rejoindre) ====== -->
+  <section id="screen-browse" class="screen">
+    <div class="card">
+      <h2>Parties ouvertes</h2>
+      <div class="games-list" id="games-list">
+        <div class="empty-note">Recherche des parties…</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ou rejoins avec un code</h3>
+      <div class="type-wrap">
+        <input type="text" id="join-code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center">
+        <button class="btn pink" id="join-code-go" style="width:auto;padding:14px 20px">OK</button>
+      </div>
+    </div>
+    <button class="btn ghost" id="browse-back">← Retour</button>
+  </section>
+
+  <!-- ====== SALON D'ATTENTE ====== -->
+  <section id="screen-lobby" class="screen">
+    <div class="card">
+      <div class="code-box">
+        <div class="cb-label">Code de la partie</div>
+        <div class="cb-code" id="lobby-code">----</div>
+        <button class="link" id="copy-code" style="color:var(--accent);margin-top:4px">📋 Copier</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <h3 style="margin:0" id="lobby-title">Partie</h3>
+        <span class="count-pill"><span id="lobby-count">0</span> joueur·s</span>
+      </div>
+      <div class="players-wrap" id="lobby-players"></div>
+    </div>
+    <div id="lobby-host-ctrls" style="display:none">
+      <button class="btn big pink" id="start-game">🚀 Démarrer la partie</button>
+      <p class="hint">Attends que tout le monde ait rejoint, puis lance !</p>
+    </div>
+    <div id="lobby-wait" class="status-msg" style="display:none">
+      ⏳ En attente de l'hôte…
+      <div class="status-sub">La partie commencera bientôt</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="lobby-leave">Quitter</button>
+  </section>
+
+  <!-- ====== JEU ====== -->
+  <section id="screen-game" class="screen">
+    <div class="game-top">
+      <span class="qprogress">Question <span id="q-now">1</span>/<span id="q-total">30</span></span>
+      <span class="qcat" id="q-cat">Catégorie</span>
+    </div>
+    <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+
+    <div class="q-card">
+      <span class="q-type-pill" id="q-type-pill">QCM</span>
+      <div class="q-visual" id="q-visual" style="display:none"></div>
+      <div class="q-text" id="q-text">…</div>
+    </div>
+
+    <div id="answer-zone"></div>
+    <div id="game-status"></div>
+  </section>
+
+  <!-- ====== RÉVÉLATION / CLASSEMENT ====== -->
+  <section id="screen-reveal" class="screen">
+    <div id="reveal-mine" class="my-result"></div>
+    <div class="card">
+      <h2 id="lb-title">Classement</h2>
+      <div class="lb" id="lb-list"></div>
+    </div>
+    <div id="reveal-host" style="display:none">
+      <button class="btn big pink" id="next-q">Question suivante →</button>
+    </div>
+    <div id="reveal-wait" class="status-msg" style="display:none">⏳ En attente de l'hôte…</div>
+  </section>
+
+  <!-- ====== FIN / PODIUM ====== -->
+  <section id="screen-end" class="screen">
+    <div class="center" style="color:#fff;margin-bottom:6px"><div style="font-size:40px">🏆</div><h2 style="color:#fff">Résultats finaux</h2></div>
+    <div class="podium" id="podium"></div>
+    <div class="card">
+      <div class="lb" id="final-list"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" id="end-home">🏠 Accueil</button>
+      <button class="btn pink" id="end-replay" style="display:none">🔁 Rejouer</button>
+    </div>
+  </section>
+
+  <div class="foot" id="global-foot"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

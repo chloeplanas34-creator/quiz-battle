@@ -5,6 +5,8 @@ rejoint une partie avec un pseudo et un avatar emoji, et s'affronte sur 30 quest
 
 **✨ Aucun compte, aucune installation, aucune limite d'âge — pour toi comme pour les joueurs.**
 
+**🌐 Le site : https://chloeplanas34-creator.github.io/quiz-battle/**
+
 - 5 types de questions : QCM, Vrai/Faux, Image/emoji à deviner, Mettre dans l'ordre, Réponse à taper.
 - Score : **10 pts** par bonne réponse + **bonus de vitesse** + **bonus de série**.
 - Thèmes au choix ou **Mélangé**.

@@ -546,12 +546,12 @@ function doAnswer(pick, btn){
        <div class="status-sub">On attend les autres…</div></div>
      <div class="answered-count" id="answered-count"></div>`;
   updateAnsweredCount();
+  // Tout le monde diffuse sa réponse (pour le compteur « X ont répondu »).
+  publish(S.topic, { t:"answer", pid:S.me.pid, i:S.curI, pick, dt });
   if (S.isHost){
     if (!S.host.answers[S.curI]) S.host.answers[S.curI] = {};
     S.host.answers[S.curI][S.me.pid] = { pick, dt };
     checkEarlyReveal();
-  } else {
-    publish(S.topic, { t:"answer", pid:S.me.pid, i:S.curI, pick, dt });
   }
 }
 function timeOut(){
@@ -562,12 +562,11 @@ function timeOut(){
     `<div class="status-msg" style="color:#ffd0d0">⏰ Temps écoulé</div>
      <div class="answered-count" id="answered-count"></div>`;
   S.answeredPids.add(S.me.pid); updateAnsweredCount();
+  publish(S.topic, { t:"answer", pid:S.me.pid, i:S.curI, pick:null, dt:999999 });
   if (S.isHost){
     if (!S.host.answers[S.curI]) S.host.answers[S.curI] = {};
     S.host.answers[S.curI][S.me.pid] = { pick:null, dt:999999 };
     checkEarlyReveal();
-  } else {
-    publish(S.topic, { t:"answer", pid:S.me.pid, i:S.curI, pick:null, dt:999999 });
   }
 }
 function lockAnswerUI(pick){
@@ -584,7 +583,8 @@ function lockAnswerUI(pick){
 }
 function updateAnsweredCount(){
   const el = $("answered-count"); if (!el) return;
-  el.textContent = `${S.answeredPids.size}/${S.total||S.answeredPids.size} ont répondu`;
+  const total = Math.max(S.total || 0, S.answeredPids.size);
+  el.textContent = `${S.answeredPids.size}/${total} ont répondu`;
 }
 
 /* ====================== RÉVÉLATION ====================== */
